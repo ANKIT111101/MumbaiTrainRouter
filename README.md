@@ -99,6 +99,22 @@ Example response (trimmed):-
 
 
 Screenshot:-
+1) Deafult page, with default stations
+<img width="1916" height="918" alt="image" src="https://github.com/user-attachments/assets/cab06ec4-1f2d-4495-bda2-798b97699f3b" />
+2) stations on same line, western line, fastest mode, min time, no line change, instructions and all stations
+<img width="1913" height="912" alt="image" src="https://github.com/user-attachments/assets/62f0b7b0-b4d2-4500-961b-d3374c20437d" />
+3) stations on different line, western-central, fastest mode, min time, 1 line change, instructions and all stations
+<img width="1916" height="915" alt="image" src="https://github.com/user-attachments/assets/6271061c-3b64-4a8f-9ecb-d2b3c8a0f99f" />
+4) stations on different line, western-harbour, fastest mode, min time, 2 line change, instructions and all stations
+<img width="1916" height="918" alt="image" src="https://github.com/user-attachments/assets/926fecda-5539-4c05-ae4b-92e052dfb565" />
+5) stations on different line, western-central, fewestchanges mode, min time, 1 line change, instructions and all stations
+<img width="1916" height="917" alt="image" src="https://github.com/user-attachments/assets/2deb29d6-550f-4276-9ff7-53cfe688fe5d" />
+6) self nodes, same stations
+<img width="1915" height="920" alt="image" src="https://github.com/user-attachments/assets/ef466ecd-d067-4801-86db-c6018e9e2272" />
+
+
+
+
 
 
 
