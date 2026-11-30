@@ -61,9 +61,7 @@ C# · .NET · ASP.NET Core Minimal API · PriorityQueue · HTML / CSS / JavaScri
 ▶️ Run it:-
 
 git clone <github.com/ANKIT111101/MumbaiTrainRouter>
-
 cd MumbaiTrainRouter
-
 dotnet run
 
 Open the URL shown in the terminal.
