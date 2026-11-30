@@ -44,17 +44,17 @@ C# · .NET · ASP.NET Core Minimal API · PriorityQueue · HTML / CSS / JavaScri
 
 📁 Project structure:-
 
-├── Program.cs                    Startup, DI, API endpoints, Entry point: loads JSO  N, registers RouteService
+├── Program.cs                  :   Startup, DI, API endpoints, Entry point: loads JSO  N, registers RouteService
 
-├── Data/network.json             The rail network: Lines, stations, minutes per hop
+├── Data/network.json           :   The rail network: Lines, stations, minutes per hop
 
-├── Models/StationViewModel       Node, Edge, RouteResult, JSON shapes
+├── Models/StationViewModel     :  Node, Edge, RouteResult, JSON shapes
 
-├── Controller/GraphBuilder.cs    JSON → graph (ride + interchange edges)
+├── Controller/GraphBuilder.cs  :  JSON → graph (ride + interchange edges)
 
-├── Controller/RouteService.cs    Dijkstra + path and step output
+├── Controller/RouteService.cs  :  Dijkstra + path and step output
 
-└── Views/Home/Index.html         Frontend
+└── Views/Home/Index.html       :  Frontend
 
 
 
