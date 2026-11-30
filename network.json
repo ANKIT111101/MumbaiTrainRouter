@@ -1,0 +1,24 @@
+{
+  "lines": [
+              {
+                "name": "Western",
+                "minutesPerHop": 3,
+                "stations": [ "Churchgate", "Marine Lines", "Charni Road", "Grant Road", "Mumbai Central", "Mahalaxmi", "Lower Parel", "Prabhadevi", 
+                              "Dadar", "Matunga Road", "Mahim Junction", "Bandra", "Khar Road", "Santacruz", "Vile Parle", "Andheri", "Jogeshwari", 
+                              "Ram Mandir", "Goregaon", "Malad", "Kandivli", "Borivali", "Dahisar", "Mira Road", "Bhayandar", "Naigaon", "Vasai Road",
+                              "Nallasopara", "Virar" ]
+                              
+              },
+              {
+                "name": "Central",
+                "minutesPerHop": 4,
+                "stations": [ "CSMT", "Byculla", "Dadar", "Sion", "Kurla", "Ghatkopar", "Vikhroli", "Mulund", "Thane", "Diva", "Dombivli", "Kalyan" ]
+              },
+              {
+                "name": "Harbour",
+                "minutesPerHop": 4,
+                "stations": [ "CSMT", "Sevri", "Wadala Road", "Kurla", "Tilak Nagar", "Chembur", "Vashi", "Nerul", "Belapur", "Kharghar", "Panvel" ]
+              }
+          ]
+}
+

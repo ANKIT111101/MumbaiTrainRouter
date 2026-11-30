@@ -1,0 +1,564 @@
+﻿@* @{
+    ViewData["Title"] = "Home Page";
+}
+
+<div class="text-center">
+    <h1 class="display-4">Welcome</h1>
+    <p>Learn about <a href="https://learn.microsoft.com/aspnet/core">building Web apps with ASP.NET Core</a>.</p>
+</div>
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Mumbai Local Route Finder</title>
+    <style>
+            :root {
+                --bg: #f7f5f0;
+                --ink: #1d2433;
+                --line: #c9c4b8;
+                --accent: #0b5f8a;
+            }
+            @@media (prefers-color-scheme: dark) {
+                :root {
+                    --bg: #161a22;
+                    --ink: #e8e6e1;
+                    --line: #3a4050;
+                    --accent: #5fb4e0;
+                }
+            }
+
+            body {
+                font-family: system-ui, sans-serif;
+                background: var(--bg);
+                color: var(--ink);
+                max-width: 34rem;
+                margin: 2rem auto;
+                padding: 0 1rem;
+            }
+
+            h1 {
+                font-size: 1.5rem;
+            }
+
+            label {
+                display: block;
+                margin: .8rem 0 .2rem;
+            }
+
+            select, button {
+                width: 100%;
+                padding: .6rem;
+                font-size: 1rem;
+                border: 1px solid var(--line);
+                border-radius: 6px;
+                background: transparent;
+                color: inherit;
+            }
+
+            button {
+                margin-top: 1rem;
+                background: var(--accent);
+                color: #fff;
+                border: 0;
+                cursor: pointer;
+            }
+
+                button:focus-visible, select:focus-visible {
+                    outline: 3px solid var(--accent);
+                    outline-offset: 2px;
+                }
+
+            #result {
+                margin-top: 1.5rem;
+            }
+
+            li {
+                margin: .3rem 0;
+            }
+    </style>
+</head>
+<body>
+    <h1>Mumbai Local Route Finder</h1>
+    <label for="from">From</label>
+    <select id="from"></select>
+    <label for="to">To</label>
+    <select id="to"></select>
+    <label for="mode">Prefer</label>
+    <select id="mode">
+        <option value="fastest">Fastest</option>
+        <option value="fewest-changes">Fewest line changes</option>
+    </select>
+    <button id="go">Find route</button>
+    <div id="result" aria-live="polite"></div>
+
+    <script>
+            const $ = id => document.getElementById(id);
+
+            async function init() {
+              const stations = await (await fetch('/api/stations')).json();
+              for (const id of ['from', 'to'])
+                $(id).innerHTML = stations.map(s => `<option>${s}</option>`).join('');
+              $('to').selectedIndex = stations.length - 1;
+            }
+
+            $('go').onclick = async () => {
+              const q = new URLSearchParams({ from: $('from').value, to: $('to').value, mode: $('mode').value });
+              const r = await (await fetch('/api/route?' + q)).json();
+              $('result').innerHTML = !r.found ? `<p>${r.message}</p>` : `
+                <p><strong>${r.estimatedMinutes} min</strong>, ${r.interchanges} line change(s)</p>
+                <ol>${r.instructions.map(i => `<li>${i}</li>`).join('')}</ol>
+                <p>Stops: ${r.stations.join(', ')}</p>`;
+            };
+
+            init();
+    </script>
+</body>
+</html> *@
+
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>MumbaiLocalRouteFinder</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;700;800&display=swap" rel="stylesheet">
+    <style>
+            :root {
+                --ink: #14213d;
+                --muted: #5b6785;
+                --line: #d9e1f0;
+                --accent: #1f5fbf;
+                --accent-dark: #17489a;
+                --card: rgba(255,255,255,.93);
+                --western: #2f6fd6;
+                --central: #d98a00;
+                --harbour: #14997a;
+            }
+
+            * {
+                box-sizing: border-box;
+            }
+
+            html, body {
+                height: 100%;
+                margin: 0;
+            }
+
+            body {
+                font-family: "Plus Jakarta Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+                color: var(--ink);
+                background: #cfe3f5;
+                display: flex;
+                align-items: flex-start;
+                justify-content: center;
+                padding: 2.5rem 1rem 14rem;
+                min-height: 100%;
+                overflow-x: hidden;
+            }
+
+            /* ---------- Background scene (inline SVG, fixed behind everything) ---------- */
+            .scene {
+                position: fixed;
+                inset: 0;
+                z-index: -1;
+            }
+
+                .scene svg {
+                    width: 100%;
+                    height: 100%;
+                    display: block;
+                }
+
+            .train {
+                animation: arrive 4.5s cubic-bezier(.2,.7,.2,1) both;
+            }
+            @@keyframes arrive {
+                from {
+                    transform: translateX(-70%);
+                }
+
+                to {
+                    transform: translateX(0);
+                }
+            }
+            @@media (prefers-reduced-motion: reduce) {
+                .train {
+                    animation: none;
+                }
+            }
+
+            /* ---------- Card ---------- */
+            .card {
+                width: 100%;
+                max-width: 30rem;
+                background: var(--card);
+                -webkit-backdrop-filter: blur(10px);
+                backdrop-filter: blur(10px);
+                border-radius: 22px;
+                padding: 1.6rem 1.5rem 1.5rem;
+                box-shadow: 0 18px 50px rgba(20,33,61,.22);
+            }
+
+            h1 {
+                margin: 0;
+                font-size: 1.55rem;
+                font-weight: 800;
+                letter-spacing: -.02em;
+            }
+
+            .sub {
+                margin: .25rem 0 1.3rem;
+                color: var(--muted);
+                font-size: .95rem;
+            }
+
+            .fields {
+                display: grid;
+                grid-template-columns: 1fr auto;
+                column-gap: .6rem;
+                align-items: end;
+            }
+
+            .field {
+                grid-column: 1;
+                margin-bottom: .8rem;
+            }
+
+            label {
+                display: block;
+                font-size: .85rem;
+                font-weight: 700;
+                margin-bottom: .3rem;
+            }
+
+            select {
+                width: 100%;
+                padding: .75rem .8rem;
+                font: inherit;
+                font-size: 1rem;
+                color: var(--ink);
+                background: #fff;
+                border: 1.5px solid var(--line);
+                border-radius: 12px;
+            }
+
+            .swap {
+                grid-column: 2;
+                grid-row: 1 / span 2;
+                align-self: center;
+                margin-top: .4rem;
+                width: 2.6rem;
+                height: 2.6rem;
+                border-radius: 50%;
+                border: 1.5px solid var(--line);
+                background: #fff;
+                color: var(--accent);
+                font-size: 1.2rem;
+                cursor: pointer;
+            }
+
+                .swap:hover {
+                    background: #eef3fc;
+                }
+
+            .seg {
+                display: grid;
+                grid-template-columns: 1fr 1fr;
+                gap: .3rem;
+                padding: .25rem;
+                background: #e9eef8;
+                border-radius: 12px;
+                margin: .2rem 0 1.1rem;
+            }
+
+                .seg button {
+                    padding: .6rem .4rem;
+                    font: inherit;
+                    font-size: .9rem;
+                    font-weight: 700;
+                    color: var(--muted);
+                    background: transparent;
+                    border: 0;
+                    border-radius: 9px;
+                    cursor: pointer;
+                }
+
+                    .seg button[aria-pressed="true"] {
+                        background: #fff;
+                        color: var(--accent);
+                        box-shadow: 0 1px 4px rgba(20,33,61,.15);
+                    }
+
+            .go {
+                width: 100%;
+                padding: .9rem;
+                font: inherit;
+                font-size: 1.05rem;
+                font-weight: 800;
+                color: #fff;
+                background: var(--accent);
+                border: 0;
+                border-radius: 12px;
+                cursor: pointer;
+            }
+
+                .go:hover {
+                    background: var(--accent-dark);
+                }
+
+                .go:disabled {
+                    opacity: .7;
+                    cursor: wait;
+                }
+
+                select:focus-visible, .swap:focus-visible, .seg button:focus-visible, .go:focus-visible {
+                    outline: 3px solid #7fb0ff;
+                    outline-offset: 2px;
+                }
+
+            /* ---------- Result ---------- */
+            #result:not(:empty) {
+                margin-top: 1.3rem;
+                padding-top: 1.2rem;
+                border-top: 1px solid var(--line);
+            }
+
+            .summary {
+                display: flex;
+                align-items: baseline;
+                gap: .8rem;
+                flex-wrap: wrap;
+            }
+
+            .mins {
+                font-size: 2.2rem;
+                font-weight: 800;
+                letter-spacing: -.03em;
+            }
+
+            .changes {
+                color: var(--muted);
+                font-weight: 500;
+            }
+
+            .steps {
+                list-style: none;
+                margin: .9rem 0 .6rem;
+                padding: 0;
+            }
+
+                .steps li {
+                    display: flex;
+                    gap: .65rem;
+                    align-items: center;
+                    padding: .55rem 0;
+                }
+
+            .dot {
+                flex: none;
+                width: .8rem;
+                height: .8rem;
+                border-radius: 50%;
+                background: var(--accent);
+            }
+
+                .dot.Western {
+                    background: var(--western);
+                }
+
+                .dot.Central {
+                    background: var(--central);
+                }
+
+                .dot.Harbour {
+                    background: var(--harbour);
+                }
+
+            .stops {
+                color: var(--muted);
+                font-size: 1.0rem;
+                line-height: 1.5;
+                margin: 0;
+            }
+
+            .error {
+                color: #a12b2b;
+                margin: 0;
+            }
+
+            @@media (max-width: 420px) {
+                .card {
+                    padding: 1.3rem 1.1rem;
+                }
+
+                .mins {
+                    font-size: 1.9rem;
+                }
+            }
+    </style>
+</head>
+<body>
+
+    <!-- Background: soft sky, sun, skyline, hills, a train on a track -->
+    <div class="scene" aria-hidden="true">
+        <svg viewBox="0 0 1440 900" preserveAspectRatio="xMidYMax slice" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+                <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0" stop-color="#7fb4e6" />
+                    <stop offset=".55" stop-color="#c6dcf4" />
+                    <stop offset="1" stop-color="#fde3cf" />
+                </linearGradient>
+                <radialGradient id="sun" cx=".5" cy=".5" r=".5">
+                    <stop offset="0" stop-color="#fff4d6" />
+                    <stop offset=".45" stop-color="#ffe3b0" stop-opacity=".9" />
+                    <stop offset="1" stop-color="#ffe3b0" stop-opacity="0" />
+                </radialGradient>
+            </defs>
+            <rect width="1440" height="900" fill="url(#sky)" />
+            <circle cx="1130" cy="560" r="230" fill="url(#sun)" />
+            <circle cx="1130" cy="560" r="62" fill="#fff1cf" />
+
+            <!-- clouds -->     //ignore gives issue on ui
+           @*  <g fill="#fff" opacity=".8">
+                <rect x="140" y="140" width="230" height="34" rx="17" /><rect x="190" y="106" width="130" height="40" rx="20" />
+                <rect x="760" y="210" width="260" height="34" rx="17" /><rect x="820" y="184" width="140" height="42" rx="21" />
+                <rect x="1120" y="90" width="190" height="30" rx="15" /><rect x="1160" y="70" width="100" height="34" rx="17" />
+            </g> *@
+
+            <!-- far skyline -->
+            <g fill="#a9bfe3">
+                <rect x="0" y="640" width="1440" height="260" />
+                <rect x="60" y="560" width="70" height="120" rx="6" /><rect x="150" y="520" width="60" height="160" rx="6" />
+                <rect x="240" y="580" width="90" height="100" rx="6" /><rect x="520" y="540" width="64" height="140" rx="6" />
+                <rect x="610" y="585" width="100" height="95" rx="6" /><rect x="860" y="530" width="70" height="150" rx="6" />
+                <rect x="1010" y="575" width="90" height="105" rx="6" /><rect x="1230" y="545" width="66" height="135" rx="6" />
+                <rect x="1320" y="590" width="100" height="90" rx="6" />
+            </g>
+            <!-- near skyline -->
+            <g fill="#88a4d4">
+                <rect x="0" y="690" width="1440" height="210" />
+                <rect x="30" y="610" width="80" height="100" rx="6" /><rect x="330" y="600" width="70" height="110" rx="6" />
+                <rect x="430" y="640" width="90" height="70" rx="6" /><rect x="740" y="610" width="76" height="100" rx="6" />
+                <rect x="1090" y="620" width="84" height="90" rx="6" /><rect x="1330" y="605" width="72" height="105" rx="6" />
+            </g>
+            <!-- sea hint + rolling hills -->
+            <path d="M0 720 Q240 670 480 715 T960 705 T1440 700 V900 H0Z" fill="#6d9bc9" opacity=".55" />
+            <path d="M0 760 Q300 705 620 752 T1440 740 V900 H0Z" fill="#5c8dbb" />
+
+            <!-- ground + track -->
+            <rect x="0" y="800" width="1440" height="100" fill="#31497d" />
+            <rect x="0" y="796" width="1440" height="8" fill="#243a68" />
+            <g fill="#1d2f57"><rect x="0" y="858" width="1440" height="6" /></g>
+            <g fill="#243a68">
+                <rect x="20" y="848" width="30" height="24" rx="3" /><rect x="140" y="848" width="30" height="24" rx="3" />
+                <rect x="260" y="848" width="30" height="24" rx="3" /><rect x="380" y="848" width="30" height="24" rx="3" />
+                <rect x="500" y="848" width="30" height="24" rx="3" /><rect x="620" y="848" width="30" height="24" rx="3" />
+                <rect x="740" y="848" width="30" height="24" rx="3" /><rect x="860" y="848" width="30" height="24" rx="3" />
+                <rect x="980" y="848" width="30" height="24" rx="3" /><rect x="1100" y="848" width="30" height="24" rx="3" />
+                <rect x="1220" y="848" width="30" height="24" rx="3" /><rect x="1340" y="848" width="30" height="24" rx="3" />
+            </g>
+
+            <!-- train (slides in once on load) -->
+            <g class="train">
+                <g transform="translate(240 706)">
+                    <rect x="0" y="0" width="220" height="92" rx="16" fill="#fff" />
+                    <rect x="236" y="0" width="220" height="92" rx="16" fill="#fff" />
+                    <rect x="472" y="0" width="220" height="92" rx="16" fill="#fff" />
+                    <rect x="0" y="52" width="692" height="14" fill="#2f6fd6" />
+                    <g fill="#cfe3f5">
+                        <rect x="18" y="14" width="44" height="28" rx="6" /><rect x="74" y="14" width="44" height="28" rx="6" /><rect x="130" y="14" width="44" height="28" rx="6" />
+                        <rect x="254" y="14" width="44" height="28" rx="6" /><rect x="310" y="14" width="44" height="28" rx="6" /><rect x="366" y="14" width="44" height="28" rx="6" />
+                        <rect x="490" y="14" width="44" height="28" rx="6" /><rect x="546" y="14" width="44" height="28" rx="6" /><rect x="602" y="14" width="44" height="28" rx="6" />
+                    </g>
+                    <rect x="640" y="10" width="40" height="40" rx="8" fill="#ffd45e" />
+                    <g fill="#14213d"><circle cx="40" cy="96" r="9" /><circle cx="180" cy="96" r="9" /><circle cx="276" cy="96" r="9" /><circle cx="416" cy="96" r="9" /><circle cx="512" cy="96" r="9" /><circle cx="652" cy="96" r="9" /></g>
+                </g>
+            </g>
+        </svg>
+    </div>
+
+    <main class="card">
+        <h1>Mumbai Local Route Finder</h1>
+        <p class="sub">Pick two stations and get the quickest way across the lines.</p>
+
+        <div class="fields">
+            <div class="field">
+                <label for="from">From</label>
+                <select id="from"></select>
+            </div>
+            <button class="swap" id="swap" type="button" aria-label="Swap from and to">&#8645;</button>
+            <div class="field">
+                <label for="to">To</label>
+                <select id="to"></select>
+            </div>
+        </div>
+
+        <div class="seg" role="group" aria-label="Route preference">
+            <button type="button" data-mode="fastest" aria-pressed="true">Fastest</button>
+            <button type="button" data-mode="fewest-changes" aria-pressed="false">Fewest changes</button>
+        </div>
+
+        <button class="go" id="go" type="button">Find Route</button>
+        <div id="result" aria-live="polite"></div>
+    </main>
+
+    <script>
+            const $ = id => document.getElementById(id);
+            const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+            let mode = 'fastest';
+
+            async function init() {
+              try {
+                const stations = await (await fetch('/api/stations')).json();
+                for (const id of ['from', 'to'])
+                  $(id).innerHTML = stations.map(s => `<option>${esc(s)}</option>`).join('');
+                $('to').selectedIndex = stations.length - 1;
+              } catch {
+                $('result').innerHTML = '<p class="error">Could not load stations. Check that the server is running.</p>';
+              }
+            }
+
+            // Segmented control: Fastest / Fewest changes
+            document.querySelectorAll('.seg button').forEach(b => b.onclick = () => {
+              mode = b.dataset.mode;
+              document.querySelectorAll('.seg button').forEach(x => x.setAttribute('aria-pressed', x === b));
+            });
+
+            // Swap From and To
+            $('swap').onclick = () => { const t = $('from').value; $('from').value = $('to').value; $('to').value = t; };
+
+            $('go').onclick = async () => {
+              const q = new URLSearchParams({ from: $('from').value, to: $('to').value, mode });
+              $('go').disabled = true; $('go').textContent = 'Finding...';
+              try {
+                const r = await (await fetch('/api/route?' + q)).json();
+                if (!r.found) {
+                  $('result').innerHTML = `<p class="error">${esc(r.message)}</p>`;
+                } else {
+                  const steps = r.instructions.map(i => {
+                    const line = (i.match(/Western|Central|Harbour/) || [''])[0];
+                    return `<li><span class="dot ${line}"></span><span>${esc(i)}</span></li>`;
+                  }).join('');
+                  const n = r.interchanges;
+                  $('result').innerHTML = `
+                    <div class="summary">
+                      <span class="mins">${r.estimatedMinutes} min</span>
+                      <span class="changes">${n === 0 ? 'No line changes' : n + ' line change' + (n > 1 ? 's' : '')}</span>
+                    </div>
+                    <ol class="steps">${steps || '<li>You are already at this station.</li>'}</ol>
+                    <p class="stops"><b>Stops</b>: ${r.stations.map(esc).join(', ')}</p>`;
+                }
+              } catch {
+                $('result').innerHTML = '<p class="error">Could not reach the server. Try again.</p>';
+              }
+              $('go').disabled = false; $('go').textContent = 'Find route';
+            };
+
+            init();
+    </script>
+</body>
+</html>
