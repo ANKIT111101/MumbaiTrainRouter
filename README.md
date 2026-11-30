@@ -2,7 +2,9 @@
 
 Pick two stations and get the quickest way across the Western, Central and Harbour lines. Built in C# / ASP.NET Core with Dijkstra's algorithm implemented from scratch.
 
+
 ✨ What makes it different:-
+
 Most route finders treat a station as a single point. Here, every node is a (station, line) pair, so Dadar on Western and Dadar on Central are different nodes. Changing lines becomes an edge with a time cost.
 > ⚡ Fastest mode: small interchange penalty (5 min)
 > 🔁 Fewest changes mode: large penalty (60 min), so Dijkstra avoids switching lines
